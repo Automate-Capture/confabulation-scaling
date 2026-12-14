@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Predict LLM factual recall errors via scaling laws">
+        <meta name="description" content="Fit a curve relating how well a language model recalls real references to its size and topic frequency">
       
       
         <meta name="author" content="Andrew Young">
@@ -82,7 +82,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#confabulation-scaling-quick-start-guide" class="md-skip">
+        <a href="#quick-start" class="md-skip">
           Skip to content
         </a>
       
@@ -566,10 +566,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#installation" class="md-nav__link">
+  <a href="#fit-the-curve" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Installation
+        Fit the curve
       
     </span>
   </a>
@@ -577,10 +577,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#core-concepts" class="md-nav__link">
+  <a href="#estimate-how-common-a-topic-is" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Core Concepts
+        Estimate how common a topic is
       
     </span>
   </a>
@@ -588,60 +588,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#usage-examples" class="md-nav__link">
+  <a href="#check-one-reference" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Usage Examples
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Usage Examples">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#example-1-estimate-topic-frequency-from-corpus" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example 1: Estimate Topic Frequency from Corpus
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-2-build-frequency-index-from-downloaded-data" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example 2: Build Frequency Index from Downloaded Data
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-3-fit-scaling-law-predict-confabulation-rate" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example 3: Fit Scaling Law &amp; Predict Confabulation Rate
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#workflow-diagram" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Workflow Diagram
+        Check one reference
       
     </span>
   </a>
@@ -649,10 +599,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#key-parameters" class="md-nav__link">
+  <a href="#record-fields" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Key Parameters
+        Record fields
       
     </span>
   </a>
@@ -810,10 +760,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#installation" class="md-nav__link">
+  <a href="#fit-the-curve" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Installation
+        Fit the curve
       
     </span>
   </a>
@@ -821,10 +771,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#core-concepts" class="md-nav__link">
+  <a href="#estimate-how-common-a-topic-is" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Core Concepts
+        Estimate how common a topic is
       
     </span>
   </a>
@@ -832,60 +782,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#usage-examples" class="md-nav__link">
+  <a href="#check-one-reference" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Usage Examples
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Usage Examples">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#example-1-estimate-topic-frequency-from-corpus" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example 1: Estimate Topic Frequency from Corpus
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-2-build-frequency-index-from-downloaded-data" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example 2: Build Frequency Index from Downloaded Data
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-3-fit-scaling-law-predict-confabulation-rate" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example 3: Fit Scaling Law &amp; Predict Confabulation Rate
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#workflow-diagram" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Workflow Diagram
+        Check one reference
       
     </span>
   </a>
@@ -893,10 +793,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#key-parameters" class="md-nav__link">
+  <a href="#record-fields" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Key Parameters
+        Record fields
       
     </span>
   </a>
@@ -923,205 +823,77 @@
   
 
 
-<h1 id="confabulation-scaling-quick-start-guide">Confabulation Scaling: Quick Start Guide<a class="headerlink" href="#confabulation-scaling-quick-start-guide" title="Permanent link">&para;</a></h1>
-<p>Welcome to <strong>confabulation_scaling</strong>—a Python package for predicting LLM reference recall across parameter counts and topic frequencies using calibrated sigmoid scaling laws.</p>
-<hr />
-<h2 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span>confabulation_scaling
+<h1 id="quick-start">Quick Start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h1>
+<p>Install the package first (see <a href="../installation/">Installation</a>). The examples use the real class names: <code>SigmoidScalingLaw</code>, <code>ReferenceOracle</code>, <code>CorpusDownloader</code>, <code>IndexBuilder</code> and <code>CorpusFrequencyEstimator</code>.</p>
+<h2 id="fit-the-curve">Fit the curve<a class="headerlink" href="#fit-the-curve" title="Permanent link">&para;</a></h2>
+<p>The records below are <strong>synthetic</strong>: they were generated from a known formula (alpha 2.0, beta 1.5, gamma -22), so the fit recovers those numbers and says nothing about real models. Each record needs <code>param_count</code>, <code>doc_freq_raw</code> (documents per million) and <code>recall_score</code> (0 to 1). At least three records are needed because there are three coefficients.</p>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">confabulation_scaling.sigmoid_fitter</span><span class="w"> </span><span class="kn">import</span> <span class="n">SigmoidScalingLaw</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">records</span> <span class="o">=</span> <span class="p">[]</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">for</span> <span class="n">params</span> <span class="ow">in</span> <span class="p">[</span><span class="mf">1e9</span><span class="p">,</span> <span class="mf">7e9</span><span class="p">,</span> <span class="mf">70e9</span><span class="p">,</span> <span class="mf">175e9</span><span class="p">]:</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="k">for</span> <span class="n">freq</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">1000</span><span class="p">]:</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>        <span class="n">z</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">params</span><span class="p">)</span> <span class="o">+</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">freq</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="mf">22.0</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>        <span class="n">records</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"param_count"</span><span class="p">:</span> <span class="n">params</span><span class="p">,</span> <span class="s2">"doc_freq_raw"</span><span class="p">:</span> <span class="n">freq</span><span class="p">,</span> <span class="s2">"recall_score"</span><span class="p">:</span> <span class="mi">1</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">z</span><span class="p">))})</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">law</span> <span class="o">=</span> <span class="n">SigmoidScalingLaw</span><span class="p">()</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="nb">print</span><span class="p">(</span><span class="n">law</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">records</span><span class="p">))</span>                                   <span class="c1"># {'alpha': 2.0..., 'beta': 1.5..., 'gamma': -22.0...}</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="nb">print</span><span class="p">(</span><span class="n">law</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">param_count</span><span class="o">=</span><span class="mf">30e9</span><span class="p">,</span> <span class="n">doc_freq_raw</span><span class="o">=</span><span class="mf">75.0</span><span class="p">))</span>   <span class="c1"># about 0.86</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="nb">print</span><span class="p">(</span><span class="n">law</span><span class="o">.</span><span class="n">predict_with_ci</span><span class="p">(</span><span class="n">param_count</span><span class="o">=</span><span class="mf">1e12</span><span class="p">,</span> <span class="n">doc_freq_raw</span><span class="o">=</span><span class="mf">75.0</span><span class="p">))</span>  <span class="c1"># {'prediction': ..., 'ci_lower': ..., 'ci_upper': ...}</span>
 </code></pre></div>
-<p>Or from source:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>git<span class="w"> </span>clone<span class="w"> </span>&lt;repo&gt;
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">cd</span><span class="w"> </span>confabulation_scaling
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.
+<p><code>alpha</code> and <code>beta</code> are constrained to be non-negative in the fit.</p>
+<h2 id="estimate-how-common-a-topic-is">Estimate how common a topic is<a class="headerlink" href="#estimate-how-common-a-topic-is" title="Permanent link">&para;</a></h2>
+<p>There is no index in the repository (<code>src/confabulation_scaling/data/</code> is empty), so build one first. Downloading calls the Semantic Scholar and Wikipedia web APIs and is slow for large <code>n</code>:</p>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">confabulation_scaling.corpus</span><span class="w"> </span><span class="kn">import</span> <span class="n">CorpusFrequencyEstimator</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">confabulation_scaling.data_downloader</span><span class="w"> </span><span class="kn">import</span> <span class="n">CorpusDownloader</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">confabulation_scaling.index_builder</span><span class="w"> </span><span class="kn">import</span> <span class="n">IndexBuilder</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">downloader</span> <span class="o">=</span> <span class="n">CorpusDownloader</span><span class="p">()</span>                      <span class="c1"># caches under ~/.cache/confabulation_scaling/</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">abstracts</span> <span class="o">=</span> <span class="n">downloader</span><span class="o">.</span><span class="n">fetch_arxiv_abstracts</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">500</span><span class="p">)</span>  <span class="c1"># paper abstracts found through Semantic Scholar search</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">wiki</span> <span class="o">=</span> <span class="n">downloader</span><span class="o">.</span><span class="n">fetch_wikipedia_sample</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>      <span class="c1"># introductions of random Wikipedia articles</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">builder</span> <span class="o">=</span> <span class="n">IndexBuilder</span><span class="p">()</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="n">index</span> <span class="o">=</span> <span class="n">builder</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">abstracts_path</span><span class="o">=</span><span class="n">abstracts</span><span class="p">,</span> <span class="n">wiki_path</span><span class="o">=</span><span class="n">wiki</span><span class="p">)</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="n">builder</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"corpus_index.json.gz"</span><span class="p">))</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="n">estimator</span> <span class="o">=</span> <span class="n">CorpusFrequencyEstimator</span><span class="p">(</span><span class="n">index_path</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="s2">"corpus_index.json.gz"</span><span class="p">))</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="nb">print</span><span class="p">(</span><span class="n">estimator</span><span class="o">.</span><span class="n">estimate</span><span class="p">(</span><span class="s2">"quantum computing"</span><span class="p">))</span>       <span class="c1"># log10(documents per million + 1)</span>
 </code></pre></div>
-<p><strong>Dependencies</strong> (auto-installed):
-- <code>scipy</code>, <code>numpy</code>, <code>requests</code>, <code>python-Levenshtein</code>, <code>spacy</code>, <code>wikitextparser</code>, <code>pytest</code></p>
-<hr />
-<h2 id="core-concepts">Core Concepts<a class="headerlink" href="#core-concepts" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Corpus Frequency</strong></td>
-<td>Estimate how often a topic appears in public datasets</td>
-</tr>
-<tr>
-<td><strong>Data Downloader</strong></td>
-<td>Fetch arXiv abstracts and Wikipedia samples for indexing</td>
-</tr>
-<tr>
-<td><strong>Index Builder</strong></td>
-<td>Build a frequency index from downloaded corpora</td>
-</tr>
-<tr>
-<td><strong>Oracle</strong></td>
-<td>Verify reference accuracy against ground truth</td>
-</tr>
-<tr>
-<td><strong>Sigmoid Fitter</strong></td>
-<td>Fit and predict confabulation probability via scaled sigmoid</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="usage-examples">Usage Examples<a class="headerlink" href="#usage-examples" title="Permanent link">&para;</a></h2>
-<h3 id="example-1-estimate-topic-frequency-from-corpus">Example 1: Estimate Topic Frequency from Corpus<a class="headerlink" href="#example-1-estimate-topic-frequency-from-corpus" title="Permanent link">&para;</a></h3>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">confabulation_scaling.corpus</span><span class="w"> </span><span class="kn">import</span> <span class="n">CorpusFrequencyEstimator</span>
+<p><code>estimate()</code> returns the value already on a log scale, while <code>SigmoidScalingLaw</code> takes the raw per-million value and applies the log itself. To pass an estimate on, use <code>10 ** estimate - 1</code>.</p>
+<h2 id="check-one-reference">Check one reference<a class="headerlink" href="#check-one-reference" title="Permanent link">&para;</a></h2>
+<p>This queries CrossRef and Semantic Scholar over the network:</p>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">confabulation_scaling.oracle</span><span class="w"> </span><span class="kn">import</span> <span class="n">ReferenceOracle</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Initialize estimator</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">estimator</span> <span class="o">=</span> <span class="n">CorpusFrequencyEstimator</span><span class="p">()</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Estimate frequency of a topic (0.0–1.0 scale)</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">freq</span> <span class="o">=</span> <span class="n">estimator</span><span class="o">.</span><span class="n">estimate</span><span class="p">(</span><span class="s2">&quot;quantum computing&quot;</span><span class="p">)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Topic frequency: </span><span class="si">{</span><span class="n">freq</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Higher values = more common in training data</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">freq_rare</span> <span class="o">=</span> <span class="n">estimator</span><span class="o">.</span><span class="n">estimate</span><span class="p">(</span><span class="s2">&quot;obscure medieval philosophy&quot;</span><span class="p">)</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Rare topic frequency: </span><span class="si">{</span><span class="n">freq_rare</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">oracle</span> <span class="o">=</span> <span class="n">ReferenceOracle</span><span class="p">()</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">score</span> <span class="o">=</span> <span class="n">oracle</span><span class="o">.</span><span class="n">verify</span><span class="p">({</span><span class="s2">"title"</span><span class="p">:</span> <span class="s2">"Scaling Laws for Neural Language Models"</span><span class="p">,</span> <span class="s2">"year"</span><span class="p">:</span> <span class="mi">2020</span><span class="p">,</span> <span class="s2">"authors"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Jared Kaplan"</span><span class="p">]})</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">score</span><span class="p">)</span>  <span class="c1"># 0 to 1: 0.6 title similarity + 0.3 year match + 0.1 first-author surname similarity, best candidate</span>
 </code></pre></div>
-<hr />
-<h3 id="example-2-build-frequency-index-from-downloaded-data">Example 2: Build Frequency Index from Downloaded Data<a class="headerlink" href="#example-2-build-frequency-index-from-downloaded-data" title="Permanent link">&para;</a></h3>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">confabulation_scaling.data_downloader</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataDownloader</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">confabulation_scaling.index_builder</span><span class="w"> </span><span class="kn">import</span> <span class="n">IndexBuilder</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Step 1: Download raw corpora</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">downloader</span> <span class="o">=</span> <span class="n">DataDownloader</span><span class="p">()</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">abstracts_path</span> <span class="o">=</span> <span class="n">downloader</span><span class="o">.</span><span class="n">fetch_arxiv_abstracts</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">50000</span><span class="p">)</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">wiki_path</span> <span class="o">=</span> <span class="n">downloader</span><span class="o">.</span><span class="n">fetch_wikipedia_sample</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">10000</span><span class="p">)</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Downloaded abstracts: </span><span class="si">{</span><span class="n">abstracts_path</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Downloaded Wikipedia: </span><span class="si">{</span><span class="n">wiki_path</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c1"># Step 2: Build index</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="n">builder</span> <span class="o">=</span> <span class="n">IndexBuilder</span><span class="p">()</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="n">index</span> <span class="o">=</span> <span class="n">builder</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">abstracts_path</span><span class="p">,</span> <span class="n">wiki_path</span><span class="p">)</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="c1"># Step 3: Save index for later use</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="n">index_save_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;./models/freq_index.pkl&quot;</span><span class="p">)</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="n">builder</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="n">index_save_path</span><span class="p">)</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="c1"># Step 4: Load index</span>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="n">loaded_index</span> <span class="o">=</span> <span class="n">builder</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">index_save_path</span><span class="p">)</span>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Index contains </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">loaded_index</span><span class="p">)</span><span class="si">}</span><span class="s2"> unique topics&quot;</span><span class="p">)</span>
-</code></pre></div>
-<hr />
-<h3 id="example-3-fit-scaling-law-predict-confabulation-rate">Example 3: Fit Scaling Law &amp; Predict Confabulation Rate<a class="headerlink" href="#example-3-fit-scaling-law-predict-confabulation-rate" title="Permanent link">&para;</a></h3>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">confabulation_scaling.sigmoid_fitter</span><span class="w"> </span><span class="kn">import</span> <span class="n">SigmoidFitter</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">confabulation_scaling.oracle</span><span class="w"> </span><span class="kn">import</span> <span class="n">Oracle</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Prepare training data: list of records with measured confabulation rates</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">training_records</span> <span class="o">=</span> <span class="p">[</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="p">{</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>        <span class="s2">&quot;param_count&quot;</span><span class="p">:</span> <span class="mf">7e9</span><span class="p">,</span>       <span class="c1"># 7B parameters</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>        <span class="s2">&quot;doc_freq_raw&quot;</span><span class="p">:</span> <span class="mf">0.042</span><span class="p">,</span>    <span class="c1"># topic frequency in corpus</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>        <span class="s2">&quot;confabulation_rate&quot;</span><span class="p">:</span> <span class="mf">0.15</span> <span class="c1"># measured from oracle</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>    <span class="p">},</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>    <span class="p">{</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>        <span class="s2">&quot;param_count&quot;</span><span class="p">:</span> <span class="mf">13e9</span><span class="p">,</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>        <span class="s2">&quot;doc_freq_raw&quot;</span><span class="p">:</span> <span class="mf">0.042</span><span class="p">,</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>        <span class="s2">&quot;confabulation_rate&quot;</span><span class="p">:</span> <span class="mf">0.08</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>    <span class="p">},</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>    <span class="p">{</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>        <span class="s2">&quot;param_count&quot;</span><span class="p">:</span> <span class="mf">70e9</span><span class="p">,</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>        <span class="s2">&quot;doc_freq_raw&quot;</span><span class="p">:</span> <span class="mf">0.042</span><span class="p">,</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>        <span class="s2">&quot;confabulation_rate&quot;</span><span class="p">:</span> <span class="mf">0.03</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>    <span class="p">},</span>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>    <span class="c1"># ... more records</span>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="p">]</span>
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a><span class="c1"># Fit sigmoid scaling law</span>
-<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a><span class="n">fitter</span> <span class="o">=</span> <span class="n">SigmoidFitter</span><span class="p">()</span>
-<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a><span class="n">fit_params</span> <span class="o">=</span> <span class="n">fitter</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">training_records</span><span class="p">)</span>
-<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Fitted parameters: </span><span class="si">{</span><span class="n">fit_params</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a>
-<a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a><span class="c1"># Predict confabulation rate for a new model size</span>
-<a id="__codelineno-4-30" name="__codelineno-4-30" href="#__codelineno-4-30"></a><span class="n">param_count</span> <span class="o">=</span> <span class="mf">35e9</span>  <span class="c1"># 35B parameter model</span>
-<a id="__codelineno-4-31" name="__codelineno-4-31" href="#__codelineno-4-31"></a><span class="n">topic_freq</span> <span class="o">=</span> <span class="mf">0.042</span>  <span class="c1"># estimated topic frequency</span>
-<a id="__codelineno-4-32" name="__codelineno-4-32" href="#__codelineno-4-32"></a>
-<a id="__codelineno-4-33" name="__codelineno-4-33" href="#__codelineno-4-33"></a><span class="n">predicted_rate</span> <span class="o">=</span> <span class="n">fitter</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">param_count</span><span class="p">,</span> <span class="n">topic_freq</span><span class="p">)</span>
-<a id="__codelineno-4-34" name="__codelineno-4-34" href="#__codelineno-4-34"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Predicted confabulation rate: </span><span class="si">{</span><span class="n">predicted_rate</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<a id="__codelineno-4-35" name="__codelineno-4-35" href="#__codelineno-4-35"></a>
-<a id="__codelineno-4-36" name="__codelineno-4-36" href="#__codelineno-4-36"></a><span class="c1"># Get prediction with confidence interval</span>
-<a id="__codelineno-4-37" name="__codelineno-4-37" href="#__codelineno-4-37"></a><span class="n">pred_with_ci</span> <span class="o">=</span> <span class="n">fitter</span><span class="o">.</span><span class="n">predict_with_ci</span><span class="p">(</span><span class="n">param_count</span><span class="p">,</span> <span class="n">topic_freq</span><span class="p">)</span>
-<a id="__codelineno-4-38" name="__codelineno-4-38" href="#__codelineno-4-38"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Prediction: </span><span class="si">{</span><span class="n">pred_with_ci</span><span class="p">[</span><span class="s1">&#39;mean&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> ± </span><span class="si">{</span><span class="n">pred_with_ci</span><span class="p">[</span><span class="s1">&#39;std&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<a id="__codelineno-4-39" name="__codelineno-4-39" href="#__codelineno-4-39"></a>
-<a id="__codelineno-4-40" name="__codelineno-4-40" href="#__codelineno-4-40"></a><span class="c1"># Verify against oracle (ground truth)</span>
-<a id="__codelineno-4-41" name="__codelineno-4-41" href="#__codelineno-4-41"></a><span class="n">oracle</span> <span class="o">=</span> <span class="n">Oracle</span><span class="p">()</span>
-<a id="__codelineno-4-42" name="__codelineno-4-42" href="#__codelineno-4-42"></a><span class="n">reference</span> <span class="o">=</span> <span class="p">{</span>
-<a id="__codelineno-4-43" name="__codelineno-4-43" href="#__codelineno-4-43"></a>    <span class="s2">&quot;text&quot;</span><span class="p">:</span> <span class="s2">&quot;The model claimed that...&quot;</span><span class="p">,</span>
-<a id="__codelineno-4-44" name="__codelineno-4-44" href="#__codelineno-4-44"></a>    <span class="s2">&quot;topic&quot;</span><span class="p">:</span> <span class="s2">&quot;quantum computing&quot;</span><span class="p">,</span>
-<a id="__codelineno-4-45" name="__codelineno-4-45" href="#__codelineno-4-45"></a>    <span class="s2">&quot;param_count&quot;</span><span class="p">:</span> <span class="n">param_count</span>
-<a id="__codelineno-4-46" name="__codelineno-4-46" href="#__codelineno-4-46"></a><span class="p">}</span>
-<a id="__codelineno-4-47" name="__codelineno-4-47" href="#__codelineno-4-47"></a><span class="n">accuracy</span> <span class="o">=</span> <span class="n">oracle</span><span class="o">.</span><span class="n">verify</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span>
-<a id="__codelineno-4-48" name="__codelineno-4-48" href="#__codelineno-4-48"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Oracle verification: </span><span class="si">{</span><span class="n">accuracy</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-</code></pre></div>
-<hr />
-<h2 id="workflow-diagram">Workflow Diagram<a class="headerlink" href="#workflow-diagram" title="Permanent link">&para;</a></h2>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>1. Download Data
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>   ↓
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>   DataDownloader.fetch_arxiv_abstracts()
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>   DataDownloader.fetch_wikipedia_sample()
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>   ↓
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>2. Build Index
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>   ↓
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>   IndexBuilder.build() → IndexBuilder.save()
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>   ↓
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>3. Estimate Frequencies
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>   ↓
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>   CorpusFrequencyEstimator.estimate(topic)
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>   ↓
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>4. Collect Training Data
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>   ↓
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>   Oracle.verify(reference) × N
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>   ↓
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>5. Fit Scaling Law
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>   ↓
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>   SigmoidFitter.fit(records)
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>   ↓
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>6. Make Predictions
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>   ↓
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>   SigmoidFitter.predict(param_count, freq)
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>   SigmoidFitter.predict_with_ci(param_count, freq)
-</code></pre></div>
-<hr />
-<h2 id="key-parameters">Key Parameters<a class="headerlink" href="#key-parameters" title="Permanent link">&para;</a></h2>
+<h2 id="record-fields">Record fields<a class="headerlink" href="#record-fields" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Type</th>
-<th>Range</th>
+<th>Field</th>
 <th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>param_count</code></td>
-<td>float</td>
-<td>1e6 – 1e12</td>
-<td>Model parameter count</td>
+<td>Model parameter count (must be positive)</td>
 </tr>
 <tr>
 <td><code>doc_freq_raw</code></td>
-<td>float</td>
-<td>0.0 – 1.0</td>
-<td>Topic frequency in corpus</td>
+<td>Topic frequency in documents per million</td>
 </tr>
 <tr>
-<td><code>confabulation_rate</code></td>
-<td>float</td>
-<td>0.0 – 1.0</td>
-<td>Measured hallucination probability</td>
+<td><code>recall_score</code></td>
+<td>Score from 0 to 1, for example the output of <code>ReferenceOracle.verify</code></td>
 </tr>
 </tbody>
 </table>
-<hr />
 
 
 

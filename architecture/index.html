@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Predict LLM factual recall errors via scaling laws">
+        <meta name="description" content="Fit a curve relating how well a language model recalls real references to its size and topic frequency">
       
       
         <meta name="author" content="Andrew Young">
@@ -596,44 +596,22 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#system-overview" class="md-nav__link">
+  <a href="#modules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        System Overview
+        Modules
       
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#module-dependency-diagram" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Module Dependency Diagram
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#module-descriptions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Module Descriptions
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Module Descriptions">
+    <nav class="md-nav" aria-label="Modules">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#srcconfabulation_scaling__init__py" class="md-nav__link">
+  <a href="#data_downloaderpy" class="md-nav__link">
     <span class="md-ellipsis">
       
-        src/confabulation_scaling/__init__.py
+        data_downloader.py
       
     </span>
   </a>
@@ -641,10 +619,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#srcconfabulation_scalingdata_downloaderpy" class="md-nav__link">
+  <a href="#index_builderpy" class="md-nav__link">
     <span class="md-ellipsis">
       
-        src/confabulation_scaling/data_downloader.py
+        index_builder.py
       
     </span>
   </a>
@@ -652,10 +630,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#srcconfabulation_scalingindex_builderpy" class="md-nav__link">
+  <a href="#corpuspy" class="md-nav__link">
     <span class="md-ellipsis">
       
-        src/confabulation_scaling/index_builder.py
+        corpus.py
       
     </span>
   </a>
@@ -663,10 +641,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#srcconfabulation_scalingcorpuspy" class="md-nav__link">
+  <a href="#oraclepy" class="md-nav__link">
     <span class="md-ellipsis">
       
-        src/confabulation_scaling/corpus.py
+        oracle.py
       
     </span>
   </a>
@@ -674,43 +652,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#srcconfabulation_scalingoraclepy" class="md-nav__link">
+  <a href="#sigmoid_fitterpy" class="md-nav__link">
     <span class="md-ellipsis">
       
-        src/confabulation_scaling/oracle.py
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#srcconfabulation_scalingsigmoid_fitterpy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        src/confabulation_scaling/sigmoid_fitter.py
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#tests__init__py" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        tests/__init__.py
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#testsconftestpy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        tests/conftest.py
+        sigmoid_fitter.py
       
     </span>
   </a>
@@ -723,10 +668,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#data-flow" class="md-nav__link">
+  <a href="#tests" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Data Flow
+        Tests
       
     </span>
   </a>
@@ -849,44 +794,22 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#system-overview" class="md-nav__link">
+  <a href="#modules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        System Overview
+        Modules
       
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#module-dependency-diagram" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Module Dependency Diagram
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#module-descriptions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Module Descriptions
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Module Descriptions">
+    <nav class="md-nav" aria-label="Modules">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#srcconfabulation_scaling__init__py" class="md-nav__link">
+  <a href="#data_downloaderpy" class="md-nav__link">
     <span class="md-ellipsis">
       
-        src/confabulation_scaling/__init__.py
+        data_downloader.py
       
     </span>
   </a>
@@ -894,10 +817,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#srcconfabulation_scalingdata_downloaderpy" class="md-nav__link">
+  <a href="#index_builderpy" class="md-nav__link">
     <span class="md-ellipsis">
       
-        src/confabulation_scaling/data_downloader.py
+        index_builder.py
       
     </span>
   </a>
@@ -905,10 +828,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#srcconfabulation_scalingindex_builderpy" class="md-nav__link">
+  <a href="#corpuspy" class="md-nav__link">
     <span class="md-ellipsis">
       
-        src/confabulation_scaling/index_builder.py
+        corpus.py
       
     </span>
   </a>
@@ -916,10 +839,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#srcconfabulation_scalingcorpuspy" class="md-nav__link">
+  <a href="#oraclepy" class="md-nav__link">
     <span class="md-ellipsis">
       
-        src/confabulation_scaling/corpus.py
+        oracle.py
       
     </span>
   </a>
@@ -927,43 +850,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#srcconfabulation_scalingoraclepy" class="md-nav__link">
+  <a href="#sigmoid_fitterpy" class="md-nav__link">
     <span class="md-ellipsis">
       
-        src/confabulation_scaling/oracle.py
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#srcconfabulation_scalingsigmoid_fitterpy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        src/confabulation_scaling/sigmoid_fitter.py
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#tests__init__py" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        tests/__init__.py
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#testsconftestpy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        tests/conftest.py
+        sigmoid_fitter.py
       
     </span>
   </a>
@@ -976,10 +866,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#data-flow" class="md-nav__link">
+  <a href="#tests" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Data Flow
+        Tests
       
     </span>
   </a>
@@ -1007,134 +897,49 @@
 
 
 <h1 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h1>
-<h2 id="system-overview">System Overview<a class="headerlink" href="#system-overview" title="Permanent link">&para;</a></h2>
-<p>Confabulation Scaling is a Python package that predicts the likelihood of LLM hallucination (reference recall errors) by jointly modeling the relationship between document frequency in training corpora and model parameter count. The system follows a modular pipeline: it downloads and indexes reference corpora (arXiv, Wikipedia), estimates topic frequencies, collects oracle verification data, and fits a calibrated sigmoid function to predict hallucination probability across different model scales. This enables practitioners to estimate how reliably a language model of a given size will cite or recall specific topics.</p>
-<h2 id="module-dependency-diagram">Module Dependency Diagram<a class="headerlink" href="#module-dependency-diagram" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>graph TB
-    subgraph Input["Input &amp; Data"]
-        DD["data_downloader.py"]
-    end
-
-    subgraph Processing["Processing &amp; Indexing"]
-        IB["index_builder.py"]
-        Corpus["corpus.py"]
-    end
-
-    subgraph Oracle["Verification &amp; Ground Truth"]
-        OR["oracle.py"]
-    end
-
-    subgraph Model["Scaling Law Model"]
-        SF["sigmoid_fitter.py"]
-    end
-
-    subgraph Init["Package"]
-        Init["__init__.py"]
-    end
-
-    DD --&gt;|abstracts_path, wiki_path| IB
-    IB --&gt;|builds index| Corpus
-    Corpus --&gt;|frequency estimates| SF
-    OR --&gt;|verification scores| SF
-    SF --&gt;|fitted model| Init
-    IB --&gt;|persists index| Corpus
-
-    style DD fill:#e1f5ff
-    style IB fill:#fff3e0
-    style Corpus fill:#fff3e0
-    style OR fill:#f3e5f5
-    style SF fill:#e8f5e9
-    style Init fill:#fce4ec</code></pre>
-<h2 id="module-descriptions">Module Descriptions<a class="headerlink" href="#module-descriptions" title="Permanent link">&para;</a></h2>
-<h3 id="srcconfabulation_scaling__init__py"><code>src/confabulation_scaling/__init__.py</code><a class="headerlink" href="#srcconfabulation_scaling__init__py" title="Permanent link">&para;</a></h3>
-<p><strong>Role:</strong> Package initialization and public API surface.</p>
-<p>Exports principal classes and functions for end-user access: <code>CorpusFrequencyEstimator</code>, <code>DataDownloader</code>, <code>IndexBuilder</code>, <code>Oracle</code>, and <code>SigmoidFitter</code>. Defines package version and metadata. Serves as the single entry point for downstream users importing the package.</p>
-<hr />
-<h3 id="srcconfabulation_scalingdata_downloaderpy"><code>src/confabulation_scaling/data_downloader.py</code><a class="headerlink" href="#srcconfabulation_scalingdata_downloaderpy" title="Permanent link">&para;</a></h3>
-<p><strong>Role:</strong> Remote data acquisition and caching.</p>
-<p><strong>Class:</strong> <code>DataDownloader</code></p>
-<p><strong>Methods:</strong>
-- <code>fetch_arxiv_abstracts(n: int = 50000) -&gt; Path</code> — Downloads arXiv paper abstracts via public API and caches them locally as a file (JSON or CSV). Returns filesystem path to downloaded data.
-- <code>fetch_wikipedia_sample(n: int = 10000) -&gt; Path</code> — Downloads a stratified sample of Wikipedia articles and caches locally. Returns filesystem path to downloaded data.</p>
-<p>Handles network requests, retry logic, and local persistence to avoid redundant downloads. Provides reproducible data snapshots for index building.</p>
-<hr />
-<h3 id="srcconfabulation_scalingindex_builderpy"><code>src/confabulation_scaling/index_builder.py</code><a class="headerlink" href="#srcconfabulation_scalingindex_builderpy" title="Permanent link">&para;</a></h3>
-<p><strong>Role:</strong> Corpus parsing, tokenization, and inverted index construction.</p>
-<p><strong>Class:</strong> <code>IndexBuilder</code></p>
-<p><strong>Methods:</strong>
-- <code>build(abstracts_path: Path, wiki_path: Path) -&gt; dict</code> — Parses arXiv abstracts and Wikipedia articles from provided file paths, tokenizes/lemmatizes using spaCy, and constructs an inverted index mapping topics/entities to document frequencies.
-- <code>save(index: dict, path: Path) -&gt; None</code> — Serializes the built index to disk (JSON or pickle).
-- <code>load(path: Path) -&gt; dict</code> — Deserializes and loads a previously saved index from disk.</p>
-<p>The index is the core lookup table consumed by <code>CorpusFrequencyEstimator</code> to estimate how frequently a topic appears in reference corpora.</p>
-<hr />
-<h3 id="srcconfabulation_scalingcorpuspy"><code>src/confabulation_scaling/corpus.py</code><a class="headerlink" href="#srcconfabulation_scalingcorpuspy" title="Permanent link">&para;</a></h3>
-<p><strong>Role:</strong> Topic frequency estimation from indexed corpora.</p>
-<p><strong>Class:</strong> <code>CorpusFrequencyEstimator</code></p>
-<p><strong>Methods:</strong>
-- <code>estimate(topic: str) -&gt; float</code> — Queries the loaded corpus index and returns the normalized frequency (0–1 scale or log frequency) of the given topic. Implements string similarity matching (Levenshtein distance via <code>python-Levenshtein</code>) to handle spelling variants and aliases.</p>
-<p>Acts as a bridge between the static index and the scaling model, converting raw topic mentions into a normalized frequency signal.</p>
-<hr />
-<h3 id="srcconfabulation_scalingoraclepy"><code>src/confabulation_scaling/oracle.py</code><a class="headerlink" href="#srcconfabulation_scalingoraclepy" title="Permanent link">&para;</a></h3>
-<p><strong>Role:</strong> Ground-truth verification and reference accuracy measurement.</p>
-<p><strong>Class:</strong> <code>Oracle</code></p>
-<p><strong>Methods:</strong>
-- <code>verify(reference: dict) -&gt; float</code> — Accepts a reference dictionary (containing topic, model output, and expected citation) and returns a scalar accuracy score (0–1, where 1 is correct). May integrate with external fact-checking APIs or human annotation frameworks.</p>
-<p>Produces labeled data (topic frequency, model parameter count, oracle accuracy score) for training the sigmoid fitter. Decouples verification logic from model training.</p>
-<hr />
-<h3 id="srcconfabulation_scalingsigmoid_fitterpy"><code>src/confabulation_scaling/sigmoid_fitter.py</code><a class="headerlink" href="#srcconfabulation_scalingsigmoid_fitterpy" title="Permanent link">&para;</a></h3>
-<p><strong>Role:</strong> Scaling law model fitting and prediction.</p>
-<p><strong>Class:</strong> <code>SigmoidFitter</code></p>
-<p><strong>Methods:</strong>
-- <code>fit(records: list[dict]) -&gt; dict</code> — Accepts a list of verification records, each containing <code>{param_count, doc_freq_raw, oracle_score}</code>. Fits a 2D calibrated sigmoid function: <code>oracle_score ≈ sigmoid(a * log(param_count) + b * log(doc_freq_raw) + c)</code> using scipy optimization. Returns fitted parameters as a dictionary.
-- <code>predict(param_count: float, doc_freq_raw: float) -&gt; float</code> — Uses fitted parameters to predict hallucination probability (0–1) for a given model size and topic frequency.
-- <code>predict_with_ci(param_count: float, doc_freq_raw: float) -&gt; dict</code> — Returns prediction alongside confidence intervals (lower, upper bounds) estimated via bootstrap resampling or delta method.</p>
-<p>Encapsulates the core scaling law model and inference logic.</p>
-<hr />
-<h3 id="tests__init__py"><code>tests/__init__.py</code><a class="headerlink" href="#tests__init__py" title="Permanent link">&para;</a></h3>
-<p><strong>Role:</strong> Test package marker.</p>
-<p>Empty init file marking the <code>tests/</code> directory as a Python package for pytest discovery.</p>
-<hr />
-<h3 id="testsconftestpy"><code>tests/conftest.py</code><a class="headerlink" href="#testsconftestpy" title="Permanent link">&para;</a></h3>
-<p><strong>Role:</strong> Pytest fixtures and shared test utilities.</p>
-<p>Defines reusable fixtures:
-- Mock corpus indices
-- Sample verification records
-- Temporary filesystem paths for I/O testing
-- Pre-fitted sigmoid models for deterministic prediction testing</p>
-<p>Centralizes test setup to reduce duplication across test files.</p>
-<hr />
-<h2 id="data-flow">Data Flow<a class="headerlink" href="#data-flow" title="Permanent link">&para;</a></h2>
-<p>```
-┌─────────────────────────────────────────────────────────────────┐
-│ Stage 1: Data Acquisition                                       │
-│                                                                   │
-│  DataDownloader.fetch_arxiv_abstracts()  →  arxiv_abstracts.json│
-│  DataDownloader.fetch_wikipedia_sample() →  wiki_sample.json    │
-└─────────────────────────────────────────────────────────────────┘
-                            ↓
-┌─────────────────────────────────────────────────────────────────┐
-│ Stage 2: Index Construction                                      │
-│                                                                   │
-│  IndexBuilder.build(                                             │
-│    abstracts_path, wiki_path                                    │
-│  ) → { "topic_1": freq, "topic_2": freq, ... }                  │
-│                                                                   │
-│  IndexBuilder.save(index) → index.pkl                           │
-└─────────────────────────────────────────────────────────────────┘
-                            ↓
-┌─────────────────────────────────────────────────────────────────┐
-│ Stage 3: Frequency Estimation                                    │
-│                                                                   │
-│  CorpusFrequencyEstimator.estimate("neural networks")            │
-│    → 0.87 (normalized frequency)                                │
-└─────────────────────────────────────────────────────────────────┘
-                            ↓
-┌─────────────────────────────────────────────────────────────────┐
-│ Stage 4: Oracle Verification (Parallel Data Collection)          │
-│                                                                   │
-│  For each (model_param_count, topic):                           │
-│    - Query LLM with topic                                       │
-│    - Oracle.verify</p>
+<p>The package has five modules. Two feed a fit: a topic-frequency estimate and a reference-existence score. No module asks a language model for references; the model's output and its size are supplied by the user.</p>
+<p><img alt="Two measurements feed one fit" src="../assets/figures/pipeline-light.svg#only-light" />
+<img alt="Two measurements feed one fit" src="../assets/figures/pipeline-dark.svg#only-dark" /></p>
+<pre class="mermaid"><code>graph LR
+    DD["data_downloader.py&lt;br/&gt;CorpusDownloader"] --&gt;|abstracts and wiki JSON files| IB["index_builder.py&lt;br/&gt;IndexBuilder"]
+    IB --&gt;|gzipped JSON index| CO["corpus.py&lt;br/&gt;CorpusFrequencyEstimator"]
+    CO --&gt;|log10 frequency| USER["your records"]
+    OR["oracle.py&lt;br/&gt;ReferenceOracle"] --&gt;|score 0 to 1| USER
+    USER --&gt;|param_count, doc_freq_raw, recall_score| SF["sigmoid_fitter.py&lt;br/&gt;SigmoidScalingLaw"]</code></pre>
+<p>The arrow into "your records" is manual: the package does not assemble records itself.</p>
+<h2 id="modules">Modules<a class="headerlink" href="#modules" title="Permanent link">&para;</a></h2>
+<h3 id="data_downloaderpy"><code>data_downloader.py</code><a class="headerlink" href="#data_downloaderpy" title="Permanent link">&para;</a></h3>
+<p><code>CorpusDownloader(cache_dir=None)</code> caches under <code>~/.cache/confabulation_scaling/</code>.</p>
+<ul>
+<li><code>fetch_arxiv_abstracts(n=50000) -&gt; Path</code>: runs ten machine-learning search queries on Semantic Scholar and saves up to <code>n</code> title and abstract records to <code>arxiv_abstracts.json</code>.</li>
+<li><code>fetch_wikipedia_sample(n=10000) -&gt; Path</code>: saves up to <code>n</code> random Wikipedia article introductions (up to 1200 characters each) to <code>wikipedia_sample.json</code>.</li>
+</ul>
+<p>Both return the cached file when it already holds at least <code>n</code> records. Both use public web APIs and are slow for large <code>n</code>. A known defect: <code>fetch_wikipedia_sample</code> retries a failed request without limit, so it does not return when the network is down.</p>
+<h3 id="index_builderpy"><code>index_builder.py</code><a class="headerlink" href="#index_builderpy" title="Permanent link">&para;</a></h3>
+<p><code>IndexBuilder</code> turns the two JSON files into an index.</p>
+<ul>
+<li><code>build(abstracts_path, wiki_path) -&gt; dict</code>: lowercases and splits each document into alphanumeric tokens, collects every one-word and two-word phrase, and stores documents per million for each phrase. A <code>_meta</code> key holds the document count.</li>
+<li><code>save(index, path)</code> and <code>load(path)</code>: gzipped JSON.</li>
+</ul>
+<h3 id="corpuspy"><code>corpus.py</code><a class="headerlink" href="#corpuspy" title="Permanent link">&para;</a></h3>
+<p><code>CorpusFrequencyEstimator(index_path=None)</code> loads the index lazily. The default path is <code>src/confabulation_scaling/data/index.json.gz</code>, which is not in the repository.</p>
+<ul>
+<li><code>estimate(topic) -&gt; float</code>: returns <code>log10(f + 1)</code>, where <code>f</code> is the highest per-million value among the topic's words and word pairs.</li>
+</ul>
+<h3 id="oraclepy"><code>oracle.py</code><a class="headerlink" href="#oraclepy" title="Permanent link">&para;</a></h3>
+<p><code>ReferenceOracle(timeout=15)</code> checks whether a reference exists.</p>
+<ul>
+<li><code>verify(reference) -&gt; float</code>: sends the title to CrossRef and Semantic Scholar, takes up to five candidates from each, and returns the best score: 0.6 title similarity, 0.3 year match (1.0 for the same year, 0.8 for one year apart), 0.1 first-author surname similarity. It returns 0.0 for an empty title or when no candidate is found, including when a request fails.</li>
+</ul>
+<h3 id="sigmoid_fitterpy"><code>sigmoid_fitter.py</code><a class="headerlink" href="#sigmoid_fitterpy" title="Permanent link">&para;</a></h3>
+<p><code>SigmoidScalingLaw</code> fits <code>recall = sigmoid(alpha * log10(params) + beta * log10(frequency + 1) + gamma)</code>.</p>
+<ul>
+<li><code>fit(records) -&gt; dict</code>: least squares with SciPy <code>curve_fit</code>; <code>alpha</code> and <code>beta</code> are constrained to be non-negative.</li>
+<li><code>predict(param_count, doc_freq_raw) -&gt; float</code>.</li>
+<li><code>predict_with_ci(param_count, doc_freq_raw, z_score=1.96) -&gt; dict</code>: a prediction with <code>ci_lower</code> and <code>ci_upper</code>, from the fit covariance propagated through the sigmoid.</li>
+</ul>
+<h2 id="tests">Tests<a class="headerlink" href="#tests" title="Permanent link">&para;</a></h2>
+<p><code>tests/</code> holds 21 test functions that use synthetic records and mocked network calls (<code>conftest.py</code> provides the fixtures). Run them with <code>pytest tests/</code>.</p>
 
 
 
