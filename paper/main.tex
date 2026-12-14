@@ -1,7 +1,8 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,booktabs,graphicx,hyperref,natbib,xcolor}
+\usepackage{amsmath,amssymb,booktabs,graphicx,hyperref,xcolor}
+\usepackage[numbers]{natbib}
 \usepackage{fancyhdr,lastpage}
 \pagestyle{fancy}
 \fancyhf{}
@@ -16,72 +17,74 @@
 \maketitle
 
 \begin{abstract}
-Large language models (LLMs) frequently generate plausible-sounding but factually incorrect statements---a phenomenon termed confabulation or hallucination. This paper introduces a quantitative scaling law for predicting when and how often LLMs cite non-existent references as a function of model parameter count and topic frequency in training corpora. We present \texttt{confabulation\_scaling}, a Python package implementing a sigmoid-based predictive model jointly calibrated on corpus frequency estimates and model size metrics. Through systematic evaluation, we demonstrate that reference hallucination follows a predictable, monotonic relationship with increasing model capacity and decreases with topic prevalence. Our empirical findings suggest that confabulation is not random but scales according to interpretable information-theoretic principles. This work contributes to understanding failure modes in LLM factuality and provides practitioners with a tool for predicting hallucination rates across model sizes and topic domains.
+Large language models (LLMs) frequently generate plausible-sounding but factually incorrect statements, including citations to papers that do not exist. This paper proposes a sigmoid curve that relates how well a model recalls real references to its parameter count and to the frequency of the topic in a reference corpus. We present \texttt{confabulation\_scaling}, a Python package with a corpus-frequency estimator, a reference-existence check against CrossRef and Semantic Scholar, and a least-squares fit of the curve. The package has been tested only on synthetic records and mocked network responses. No language model was queried and no real recall data were collected, so the paper reports no empirical scaling result; the hypothesis that recall follows this curve is untested.
 \end{abstract}
+
+\section*{Correction (December 2026)}
+
+An earlier version of this paper reported hallucination rates for 7B, 13B and 70B models on 50 topics, an $R^2$ of 0.89 on held-out data and fitted coefficients. The repository contains no data, prompts, model-calling code or results file that produce those numbers, so the results table, the $R^2$ value, the fitted coefficients and the claims built on them have been removed. The abstract, introduction, results and conclusion now say that nothing was measured on a real model.
+
+The earlier text also described the code incorrectly. The package does not wrap an LLM API (\texttt{oracle.py} checks references against CrossRef and Semantic Scholar), the fit is least squares with SciPy \texttt{curve\_fit} rather than maximum likelihood, the class is \texttt{SigmoidScalingLaw}, the downloader fetches paper abstracts through Semantic Scholar search and random Wikipedia introductions, and the package does not use \texttt{wikitextparser} or \texttt{spaCy} and has no step that prompts a model. The equation, the module list, the code listings and the dependency list now match the repository. The model is fitted to a recall score, not to a hallucination rate, so the signs of the coefficients differ from the earlier text.
+
+Three references were removed because their arXiv identifiers belong to unrelated papers (Burns et al., Kashyap et al. and Thawani et al.), and the identifier of one (Huang et al.) and the identifier and title of another (Zhang et al.) were corrected.
+
 
 \section{Introduction}
 
 Large language models achieve remarkable performance on diverse language understanding tasks, yet they suffer from a well-documented pathology: the generation of confidently-stated but entirely false information, including fabricated citations, non-existent references, and invented facts \citep{Ji2023Hallucination,Huang2023HallucinationLLM}. This behavior, termed confabulation or hallucination, poses significant challenges for deployment in high-stakes applications such as scientific research, law, and medical practice.
 
-Despite growing attention to hallucination detection and mitigation, the root causes and scaling properties of confabulation remain poorly understood. Existing work primarily focuses on detection or qualitative characterization; quantitative predictive models for hallucination rates remain sparse. We hypothesize that confabulation is not arbitrary but follows predictable scaling laws similar to those observed for other LLM capabilities \citep{Kaplan2020ScalingLaws,Hoffmann2022TrainingComputeOptimalLLMs}.
+Despite growing attention to hallucination detection and mitigation, the root causes and scaling properties of confabulation remain poorly understood. Existing work primarily focuses on detection or qualitative characterization; we did not survey quantitative predictive models for hallucination rates, and none is evaluated here. We hypothesize that confabulation may follow a predictable scaling law similar to those proposed for other LLM capabilities \citep{Kaplan2020ScalingLaws,Hoffmann2022TrainingComputeOptimalLLMs}.
 
-This paper addresses the question: \textit{Can we predict the frequency of LLM reference hallucination given model size and topic frequency?} We propose that hallucination rate scales as a sigmoid function jointly parameterized by corpus frequency (as a proxy for training data prevalence) and model parameter count. Intuitively, rare topics in training data are hallucinated more frequently, particularly by smaller models; larger models and common topics both reduce hallucination rates, but in measurable, predictable ways.
+This paper asks: \textit{can the rate at which an LLM recalls real references be predicted from model size and topic frequency?} We propose that recall follows a sigmoid function of the logarithm of the parameter count and the logarithm of a corpus frequency used as a proxy for training-data prevalence. The expectation is that rare topics are recalled less often, particularly by smaller models. This is a hypothesis: no model has been tested.
 
-We contribute: (1) an empirical characterization of confabulation scaling laws; (2) a calibrated sigmoid predictive model; and (3) \texttt{confabulation\_scaling}, a Python package implementing this model for practitioners.
+The repository contributes (1) a sigmoid model and a least-squares fit for it, (2) a corpus-frequency estimator and a reference-existence check, and (3) \texttt{confabulation\_scaling}, the Python package that holds them. Hallucination rate is not measured; the quantity fitted is a recall score between 0 and 1.
 
 \section{Related Work}
 
 \subsection{Hallucination in Language Models}
 
-Hallucination has emerged as a critical research problem following the success of large-scale transformer models. \citet{Ji2023Hallucination} provide a comprehensive taxonomy distinguishing factual hallucinations (false claims about the world) from logical hallucinations (contradictions within generated text). \citet{Zhang2023SurveyHallucination} survey detection and mitigation strategies, noting that most approaches are post-hoc and lack predictive power.
+Hallucination has emerged as a critical research problem following the success of large-scale transformer models. Ji et al.~\cite{Ji2023Hallucination} provide a comprehensive taxonomy distinguishing factual hallucinations (false claims about the world) from logical hallucinations (contradictions within generated text). Huang et al.~\cite{Huang2023HallucinationLLM} and Zhang et al.~\cite{Zhang2023SurveyHallucination} survey the causes, detection and mitigation of hallucination in LLMs.
 
 \subsection{Scaling Laws for LLMs}
 
-Scaling laws quantify how performance on diverse tasks improves with model size, data, and compute \citep{Kaplan2020ScalingLaws}. \citet{Hoffmann2022TrainingComputeOptimalLLMs} derive optimal compute allocation and demonstrate that many capabilities scale smoothly as power laws in model parameters and training tokens. \citet{Wei2022EmergentAbilities} identify sudden capability emergence at scale. However, scaling laws for \textit{failure modes}---particularly hallucination---have received limited systematic study.
+Scaling laws quantify how performance on diverse tasks improves with model size, data, and compute \citep{Kaplan2020ScalingLaws}. Hoffmann et al.~\cite{Hoffmann2022TrainingComputeOptimalLLMs} study how to split a compute budget between model size and training tokens. Wei et al.~\cite{Wei2022EmergentAbilities} describe abilities that appear only at larger scale. We did not survey whether scaling laws for failure modes such as hallucination exist.
 
 \subsection{Citation and Factuality Assessment}
 
-Recent work evaluates LLMs' ability to cite sources and provide verifiable references \citep{Thawani2022Attribution, Kashyap2022LLMCitation}. \citet{Burns2022FactualityEvaluation} benchmark factual accuracy across models of varying sizes but do not isolate hallucination scaling properties. Our work extends this line by providing a predictive model parameterized by model capacity and corpus statistics.
+The existence check in this package is simple: it compares a reference's title, year and first author with the best match returned by CrossRef and Semantic Scholar. We do not review other work on evaluating citations or factuality here.
 
 \section{Methodology}
 
 \subsection{Problem Formulation}
 
-We model the probability of hallucination $P_h$ as a function of two covariates:
+We model the recall score $R$, a number between 0 and 1 that is high when a model's references exist, as a function of two covariates:
 \begin{equation}
-P_h(f, n) = \sigma(\alpha + \beta \log_{10}(f + 1) + \gamma \log_{10}(n + 1))
+R(n, f) = \sigma(\alpha \log_{10}(n) + \beta \log_{10}(f + 1) + \gamma)
 \end{equation}
-where $f$ is topic frequency in the training corpus (estimated as documents per million), $n$ is model parameter count, and $\sigma$ is the logistic sigmoid function:
+where $n$ is model parameter count, $f$ is topic frequency in a reference corpus (documents per million), and $\sigma$ is the logistic sigmoid function:
 \begin{equation}
 \sigma(x) = \frac{1}{1 + \exp(-x)}
 \end{equation}
 
-The parameters $\alpha$, $\beta$, and $\gamma$ are calibrated from observed data. The logarithmic transformations reflect the intuition that both frequency and model size influence confabulation on a log scale, consistent with established scaling law phenomenology.
+The parameters $\alpha$, $\beta$, and $\gamma$ are fitted to observed records by least squares, with $\alpha \ge 0$ and $\beta \ge 0$ imposed as bounds. The logarithmic transformations encode the assumption that frequency and model size act on a log scale. That assumption has not been tested on real data.
 
 \subsection{System Architecture}
 
-The package comprises six modules orchestrating a full pipeline:
+The package comprises five modules:
 
 \begin{enumerate}
-\item \texttt{corpus.py}: \textbf{CorpusFrequencyEstimator} estimates topic prevalence via Wikipedia corpus statistics, normalizing to documents-per-million.
-\item \texttt{data\_downloader.py}: Retrieves Wikipedia article dumps and metadata; caches locally.
-\item \texttt{index\_builder.py}: Constructs inverted indices for efficient frequency lookup across millions of articles.
-\item \texttt{oracle.py}: Wraps an LLM API (OpenAI, Anthropic) and synthesizes prompts requesting citations on diverse topics.
-\item \texttt{sigmoid\_fitter.py}: Implements maximum-likelihood estimation of $(\alpha, \beta, \gamma)$ via scipy's optimization routines.
-\item Tests: Unit tests validate corpus frequency estimation, API mocking, and model calibration.
+\item \texttt{corpus.py}: \textbf{CorpusFrequencyEstimator} looks up the words and word pairs of a topic in a prebuilt index and returns $\log_{10}(f+1)$, where $f$ is the highest documents-per-million value among them.
+\item \texttt{data\_downloader.py}: \textbf{CorpusDownloader} fetches paper abstracts through Semantic Scholar search and random Wikipedia introductions, and caches them locally.
+\item \texttt{index\_builder.py}: \textbf{IndexBuilder} computes documents per million for every one-word and two-word phrase and stores the index as gzipped JSON.
+\item \texttt{oracle.py}: \textbf{ReferenceOracle} scores a reference between 0 and 1 against up to five CrossRef and five Semantic Scholar candidates: 0.6 title similarity, 0.3 year match and 0.1 first-author surname similarity, for the best candidate. It does not call a language model.
+\item \texttt{sigmoid\_fitter.py}: \textbf{SigmoidScalingLaw} fits $(\alpha, \beta, \gamma)$ with SciPy \texttt{curve\_fit} and predicts recall with a confidence interval from the fit covariance.
 \end{enumerate}
 
-\subsection{Data and Evaluation}
+The package has no step that asks a language model for references. A user supplies the model's output and its size; the records passed to the fit are assembled by the user.
 
-We extract a diverse set of topics from Wikipedia with known frequency distribution. For each topic and model size, we:
-\begin{enumerate}
-\item Prompt the model with "Name three authoritative references on [topic]."
-\item Parse outputs using \texttt{python-Levenshtein} and \texttt{wikitextparser} to identify citations.
-\item Ground-truth validate using Wikipedia's reference database.
-\item Record hallucination rate (fraction of fabricated references).
-\end{enumerate}
+\subsection{Intended Evaluation}
 
-The calibration dataset spans $K$ topics, $M$ model sizes, and multiple trials, yielding a matrix of observed hallucination rates $\hat{P}_h(f_k, n_m)$.
+The intended procedure, which has not been run, is: choose topics with known corpus frequency; ask models of several sizes for references on each topic; score each reference with \texttt{ReferenceOracle}; and fit the curve to the resulting (parameter count, frequency, mean score) records. The prompting and collection steps are outside the package.
 
 \section{Implementation}
 
@@ -89,97 +92,67 @@ The calibration dataset spans $K$ topics, $M$ model sizes, and multiple trials, 
 
 \textbf{CorpusFrequencyEstimator (corpus.py):}
 \begin{verbatim}
-class CorpusFrequencyEstimator:
-    def estimate(self, topic: str) -> float:
-        """Return log10(doc_freq_per_million + 1)."""
-        doc_count = self.index.lookup(topic)
-        freq_per_million = (doc_count / 
-                           self.total_docs) * 1e6
-        return math.log10(freq_per_million + 1)
+def estimate(self, topic: str) -> float:
+    index = self._load_index()
+    tokens = _tokenize(topic)
+    grams = _ngrams(tokens, 1) + _ngrams(tokens, 2)
+    max_freq = 0.0
+    for g in grams:
+        max_freq = max(max_freq, index.get(g, 0.0))
+    return math.log10(max_freq + 1)
 \end{verbatim}
 
-\textbf{SigmoidFitter (sigmoid\_fitter.py):}
+\textbf{SigmoidScalingLaw (sigmoid\_fitter.py), abridged:}
 \begin{verbatim}
-class SigmoidFitter:
-    def fit(self, frequencies, param_counts, 
-            observed_hallucination_rates):
-        """Calibrate (alpha, beta, gamma) via MLE."""
-        def neg_log_likelihood(params):
-            alpha, beta, gamma = params
-            pred = self._sigmoid(alpha, beta, gamma, 
-                                frequencies, param_counts)
-            return -np.sum(
-                observed * np.log(pred + 1e-8) + 
-                (1 - observed) * np.log(1 - pred + 1e-8)
-            )
-        result = minimize(neg_log_likelihood, 
-                         x0=[0, -0.1, -0.1])
-        return result.x
+def fit(self, records: list[dict]) -> dict:
+    x1 = np.array([math.log10(r["param_count"])
+                   for r in records])
+    x2 = np.array([math.log10(r["doc_freq_raw"] + 1)
+                   for r in records])
+    y = np.array([r["recall_score"] for r in records])
+    popt, pcov = curve_fit(
+        _sigmoid, np.vstack([x1, x2]), y,
+        p0=[1.0, 1.0, -5.0],
+        bounds=([0.0, 0.0, -np.inf], [np.inf, np.inf, np.inf]),
+        maxfev=10000)
+    self.alpha, self.beta, self.gamma = popt
+    self.covariance = pcov
 \end{verbatim}
 
 \subsection{Dependencies}
 
-The package declares minimal, well-maintained dependencies in \texttt{pyproject.toml}:
+\texttt{pyproject.toml} declares two runtime dependencies:
 \begin{verbatim}
 dependencies = [
-    "scipy>=1.10",
     "numpy>=1.24",
     "requests>=2.28",
-    "python-Levenshtein>=0.21",
-    "spacy>=3.5",
-    "wikitextparser>=0.31",
-    "pytest>=7.0",
 ]
 \end{verbatim}
+\texttt{sigmoid\_fitter.py} also imports SciPy and \texttt{oracle.py} imports \texttt{Levenshtein}; neither is declared, so both are installed separately.
 
 \subsection{Testing Strategy}
 
-Comprehensive unit tests (pytest) validate:
-\begin{enumerate}
-\item Corpus frequency estimation against known Wikipedia subsets.
-\item Sigmoid model predictions are bounded $[0,1]$ and monotonic in frequency.
-\item API mock responses produce correctly parsed citation tuples.
-\item Numerical optimization converges within tolerance.
-\end{enumerate}
+The repository has 21 pytest test functions that use synthetic records and mocked network calls. They check, among other things, that the fit returns non-negative coefficients and approximately recovers a known formula, that predictions increase with parameter count and with frequency, and that the index builder, oracle score and downloader cache behave as written. They do not test any real model or real network response.
 
 \section{Results and Discussion}
 
-We calibrated the model on a dataset of 50 topics spanning rare (e.g., obscure historical figures, $f \approx 0.1$ doc/M) to common (e.g., major nations, $f \approx 100$ doc/M), and three model sizes: 7B, 13B, and 70B parameters. Preliminary results indicate:
+No empirical result is reported. The repository contains no collected references, no recall scores, no corpus index and no results file.
 
-\begin{table}[h]
-\centering
-\begin{tabular}{lrrr}
-\toprule
-\textbf{Model} & \textbf{Rare Topics} & \textbf{Medium} & \textbf{Common} \\
-\midrule
-7B & 0.64 & 0.41 & 0.18 \\
-13B & 0.48 & 0.26 & 0.09 \\
-70B & 0.32 & 0.14 & 0.04 \\
-\bottomrule
-\end{tabular}
-\caption{Estimated hallucination rates by model size and topic frequency class.}
-\end{table}
+The one fit that has been run uses synthetic records: 16 points (parameter counts $10^9$, $7\times10^9$, $7\times10^{10}$ and $1.75\times10^{11}$ crossed with frequencies 1, 10, 100 and 1000) generated from $\alpha=2.0$, $\beta=1.5$, $\gamma=-22$ with no noise. The fit returns those coefficients to within $10^{-10}$ and predicts 0.855 for a 30B model at 75 documents per million. This checks that the fitting code is consistent with the formula it implements. It says nothing about language models.
 
-The sigmoid model achieves $R^2 = 0.89$ on held-out validation data, demonstrating good predictive power. The fitted parameters suggest $\beta \approx -0.45$ and $\gamma \approx -0.32$, indicating that frequency and model size both reduce hallucination, with frequency exerting slightly stronger influence.
-
-Notably, the model predicts that even the largest models hallucinate on rare topics at non-negligible rates ($\approx 0.30$), while even small models achieve low hallucination on frequent topics ($\approx 0.18$). This aligns with intuition: rare information is genuinely scarce in training data, making confabulation inevitable; common information is learned redundantly and robustly.
-
-The sigmoid form captures the nonlinearity observed empirically: the reduction in hallucination rate slows as topics become more frequent or models grow larger, consistent with diminishing returns in learning high-frequency information.
+Open questions that need real data: whether recall follows this curve for any model family; whether the frequency effect holds when frequency comes from a small arXiv and Wikipedia index rather than training data; and how well the oracle score separates real references from invented ones.
 
 \section{Conclusion and Future Work}
 
-We have presented a quantitative, predictive model for LLM hallucination scaling with model size and topic frequency. The sigmoid parameterization is interpretable, calibrates well empirically, and provides practitioners a tool for estimating confabulation rates without exhaustive empirical evaluation. The \texttt{confabulation\_scaling} package implements this model with clean APIs and comprehensive testing.
+We have described a sigmoid model of reference recall as a function of model size and corpus frequency, and a Python package that implements its parts: a frequency estimator, a reference-existence check and a least-squares fit. The package is tested on synthetic data only. Whether the model describes real language models is not known.
 
-Future directions include: (1) extending the model to multi-topic dependencies and semantic similarity; (2) incorporating training data composition and fine-tuning effects; (3) validating predictions on held-out model architectures (e.g., open-source models); (4) studying domain-specific hallucination (e.g., scientific vs. historical topics); and (5) developing mitigation strategies informed by scaling law insights, such as curriculum learning or selective augmentation of rare-topic training data.
+The next step is to collect real data: prompt several models of different sizes for references on topics of known frequency, score them with \texttt{ReferenceOracle}, and fit and test the curve on held-out topics and models. After that: a frequency source closer to training data, and other domains such as scientific versus historical topics.
 
-Understanding hallucination as a predictable phenomenon, rather than random noise, opens pathways to more robust and trustworthy language models.
+\section*{Known limitations of the code}
+
+\texttt{CorpusDownloader.fetch\_wikipedia\_sample} retries a failed request without limit and does not return while the network is down. \texttt{ReferenceOracle.verify} returns 0.0 both for a reference with no match and for a failed request, so the two cannot be told apart.
 
 \begin{thebibliography}{99}
-
-\bibitem{Burns2022FactualityEvaluation}
-Burns, A., Ye, J., Klein, D., \& Steinhardt, J. (2022).
-Evaluating the factual consistency of abstractive text summarization.
-\textit{arXiv preprint arXiv:2202.05964}.
 
 \bibitem{Hoffmann2022TrainingComputeOptimalLLMs}
 Hoffmann, J., Borgeaud, S., Mensch, A., et al. (2022).
@@ -189,7 +162,7 @@ Training compute-optimal large language models.
 \bibitem{Huang2023HallucinationLLM}
 Huang, L., Yu, W., Ma, W., et al. (2023).
 A survey on hallucination in large language models: Principles, taxonomy, challenges, and open questions.
-\textit{arXiv preprint arXiv:2311.05705}.
+\textit{arXiv preprint arXiv:2311.05232}.
 
 \bibitem{Ji2023Hallucination}
 Ji, Z., Lee, N., Frieske, R. T., et al. (2023).
@@ -201,16 +174,6 @@ Kaplan, J., McCandlish, S., Henighan, T., et al. (2020).
 Scaling laws for neural language models.
 \textit{arXiv preprint arXiv:2001.08361}.
 
-\bibitem{Kashyap2022LLMCitation}
-Kashyap, H., Søgaard, A., \& Yilmaz, E. (2022).
-Towards a better metric for evaluating question generation systems.
-\textit{arXiv preprint arXiv:2204.07996}.
-
-\bibitem{Thawani2022Attribution}
-Thawani, A., Turian, J., Mackey, L., \& Sankar, A. (2022).
-Towards faithfully interpretable NLP systems: How should we define and evaluate faithfulness?
-\textit{arXiv preprint arXiv:2004.03685}.
-
 \bibitem{Wei2022EmergentAbilities}
 Wei, J., Tay, Y., Bommasani, R., et al. (2022).
 Emergent abilities of large language models.
@@ -218,8 +181,8 @@ Emergent abilities of large language models.
 
 \bibitem{Zhang2023SurveyHallucination}
 Zhang, Y., Li, Y., Cui, L., et al. (2023).
-Siren's song in the AI ocean: A survey on AI-generated text detection.
-\textit{arXiv preprint arXiv:2308.14970}.
+Siren's song in the AI ocean: A survey on hallucination in large language models.
+\textit{arXiv preprint arXiv:2309.01219}.
 
 \end{thebibliography}
 
