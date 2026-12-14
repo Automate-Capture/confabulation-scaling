@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "confabulation-scaling"
 version = "0.1.0"
-description = "Predict LLM factual recall errors via scaling laws"
+description = "Fit a curve relating how well a language model recalls real references to its size and topic frequency"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"

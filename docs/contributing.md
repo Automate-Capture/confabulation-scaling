@@ -7,7 +7,7 @@ Thank you for your interest in contributing to Confabulation Scaling!
 ```bash
 git clone https://github.com/Automate-Capture/confabulation-scaling.git
 cd confabulation-scaling
-pip install -e ".[dev]"
+pip install -e ".[dev]" scipy python-Levenshtein
 ```
 
 ## Running Tests

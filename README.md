@@ -88,7 +88,7 @@ print(score)  # 0 to 1: 0.6 title similarity + 0.3 year match + 0.1 first-author
 
 Nothing here is measured on a real model. The repository holds no collected references, no recall scores, no corpus index and no results file. The tests (`pytest tests/`, after `pip install pytest`) use synthetic records and mocked network calls.
 
-The project's paper (`paper/Confabulation-Scaling-Young2026.pdf`, source `paper/main.tex`) reports hallucination rates for 7B, 13B and 70B models on 50 topics and an R-squared of 0.89. No data, prompts, model-calling code or results file in the repository supports those numbers, and the paper describes the code differently from how it is written here (an oracle that wraps an LLM API and a maximum-likelihood fit, against a reference checker and a least-squares fit). They are not reproduced here.
+The project's paper (`paper/Confabulation-Scaling-Young2026.pdf`, source `paper/main.tex`) first reported hallucination rates for 7B, 13B and 70B models on 50 topics and an R-squared of 0.89. No data, prompts, model-calling code or results file in the repository supports those numbers, and the paper described the code differently from how it is written. A December 2026 correction in the paper removes the numbers and describes the code as it is.
 
 ## Reference
 

@@ -1,184 +1,71 @@
-# Confabulation Scaling: Quick Start Guide
+# Quick Start
 
-Welcome to **confabulation_scaling**—a Python package for predicting LLM reference recall across parameter counts and topic frequencies using calibrated sigmoid scaling laws.
+Install the package first (see [Installation](installation.md)). The examples use the real class names: `SigmoidScalingLaw`, `ReferenceOracle`, `CorpusDownloader`, `IndexBuilder` and `CorpusFrequencyEstimator`.
 
----
+## Fit the curve
 
-## Installation
-
-```bash
-pip install confabulation_scaling
-```
-
-Or from source:
-
-```bash
-git clone <repo>
-cd confabulation_scaling
-pip install -e .
-```
-
-**Dependencies** (auto-installed):
-- `scipy`, `numpy`, `requests`, `python-Levenshtein`, `spacy`, `wikitextparser`, `pytest`
-
----
-
-## Core Concepts
-
-| Component | Purpose |
-|-----------|---------|
-| **Corpus Frequency** | Estimate how often a topic appears in public datasets |
-| **Data Downloader** | Fetch arXiv abstracts and Wikipedia samples for indexing |
-| **Index Builder** | Build a frequency index from downloaded corpora |
-| **Oracle** | Verify reference accuracy against ground truth |
-| **Sigmoid Fitter** | Fit and predict confabulation probability via scaled sigmoid |
-
----
-
-## Usage Examples
-
-### Example 1: Estimate Topic Frequency from Corpus
+The records below are **synthetic**: they were generated from a known formula (alpha 2.0, beta 1.5, gamma -22), so the fit recovers those numbers and says nothing about real models. Each record needs `param_count`, `doc_freq_raw` (documents per million) and `recall_score` (0 to 1). At least three records are needed because there are three coefficients.
 
 ```python
-from confabulation_scaling.corpus import CorpusFrequencyEstimator
+import math
 
-# Initialize estimator
-estimator = CorpusFrequencyEstimator()
+from confabulation_scaling.sigmoid_fitter import SigmoidScalingLaw
 
-# Estimate frequency of a topic (0.0–1.0 scale)
-freq = estimator.estimate("quantum computing")
-print(f"Topic frequency: {freq:.4f}")
+records = []
+for params in [1e9, 7e9, 70e9, 175e9]:
+    for freq in [1, 10, 100, 1000]:
+        z = 2.0 * math.log10(params) + 1.5 * math.log10(freq + 1) - 22.0
+        records.append({"param_count": params, "doc_freq_raw": freq, "recall_score": 1 / (1 + math.exp(-z))})
 
-# Higher values = more common in training data
-freq_rare = estimator.estimate("obscure medieval philosophy")
-print(f"Rare topic frequency: {freq_rare:.4f}")
+law = SigmoidScalingLaw()
+print(law.fit(records))                                   # {'alpha': 2.0..., 'beta': 1.5..., 'gamma': -22.0...}
+print(law.predict(param_count=30e9, doc_freq_raw=75.0))   # about 0.86
+print(law.predict_with_ci(param_count=1e12, doc_freq_raw=75.0))  # {'prediction': ..., 'ci_lower': ..., 'ci_upper': ...}
 ```
 
----
+`alpha` and `beta` are constrained to be non-negative in the fit.
 
-### Example 2: Build Frequency Index from Downloaded Data
+## Estimate how common a topic is
+
+There is no index in the repository (`src/confabulation_scaling/data/` is empty), so build one first. Downloading calls the Semantic Scholar and Wikipedia web APIs and is slow for large `n`:
 
 ```python
 from pathlib import Path
-from confabulation_scaling.data_downloader import DataDownloader
+
+from confabulation_scaling.corpus import CorpusFrequencyEstimator
+from confabulation_scaling.data_downloader import CorpusDownloader
 from confabulation_scaling.index_builder import IndexBuilder
 
-# Step 1: Download raw corpora
-downloader = DataDownloader()
-abstracts_path = downloader.fetch_arxiv_abstracts(n=50000)
-wiki_path = downloader.fetch_wikipedia_sample(n=10000)
+downloader = CorpusDownloader()                      # caches under ~/.cache/confabulation_scaling/
+abstracts = downloader.fetch_arxiv_abstracts(n=500)  # paper abstracts found through Semantic Scholar search
+wiki = downloader.fetch_wikipedia_sample(n=200)      # introductions of random Wikipedia articles
 
-print(f"Downloaded abstracts: {abstracts_path}")
-print(f"Downloaded Wikipedia: {wiki_path}")
-
-# Step 2: Build index
 builder = IndexBuilder()
-index = builder.build(abstracts_path, wiki_path)
+index = builder.build(abstracts_path=abstracts, wiki_path=wiki)
+builder.save(index, Path("corpus_index.json.gz"))
 
-# Step 3: Save index for later use
-index_save_path = Path("./models/freq_index.pkl")
-builder.save(index, index_save_path)
-
-# Step 4: Load index
-loaded_index = builder.load(index_save_path)
-print(f"Index contains {len(loaded_index)} unique topics")
+estimator = CorpusFrequencyEstimator(index_path=Path("corpus_index.json.gz"))
+print(estimator.estimate("quantum computing"))       # log10(documents per million + 1)
 ```
 
----
+`estimate()` returns the value already on a log scale, while `SigmoidScalingLaw` takes the raw per-million value and applies the log itself. To pass an estimate on, use `10 ** estimate - 1`.
 
-### Example 3: Fit Scaling Law & Predict Confabulation Rate
+## Check one reference
+
+This queries CrossRef and Semantic Scholar over the network:
 
 ```python
-from confabulation_scaling.sigmoid_fitter import SigmoidFitter
-from confabulation_scaling.oracle import Oracle
+from confabulation_scaling.oracle import ReferenceOracle
 
-# Prepare training data: list of records with measured confabulation rates
-training_records = [
-    {
-        "param_count": 7e9,       # 7B parameters
-        "doc_freq_raw": 0.042,    # topic frequency in corpus
-        "confabulation_rate": 0.15 # measured from oracle
-    },
-    {
-        "param_count": 13e9,
-        "doc_freq_raw": 0.042,
-        "confabulation_rate": 0.08
-    },
-    {
-        "param_count": 70e9,
-        "doc_freq_raw": 0.042,
-        "confabulation_rate": 0.03
-    },
-    # ... more records
-]
-
-# Fit sigmoid scaling law
-fitter = SigmoidFitter()
-fit_params = fitter.fit(training_records)
-print(f"Fitted parameters: {fit_params}")
-
-# Predict confabulation rate for a new model size
-param_count = 35e9  # 35B parameter model
-topic_freq = 0.042  # estimated topic frequency
-
-predicted_rate = fitter.predict(param_count, topic_freq)
-print(f"Predicted confabulation rate: {predicted_rate:.3f}")
-
-# Get prediction with confidence interval
-pred_with_ci = fitter.predict_with_ci(param_count, topic_freq)
-print(f"Prediction: {pred_with_ci['mean']:.3f} ± {pred_with_ci['std']:.3f}")
-
-# Verify against oracle (ground truth)
-oracle = Oracle()
-reference = {
-    "text": "The model claimed that...",
-    "topic": "quantum computing",
-    "param_count": param_count
-}
-accuracy = oracle.verify(reference)
-print(f"Oracle verification: {accuracy:.3f}")
+oracle = ReferenceOracle()
+score = oracle.verify({"title": "Scaling Laws for Neural Language Models", "year": 2020, "authors": ["Jared Kaplan"]})
+print(score)  # 0 to 1: 0.6 title similarity + 0.3 year match + 0.1 first-author surname similarity, best candidate
 ```
 
----
+## Record fields
 
-## Workflow Diagram
-
-```
-1. Download Data
-   ↓
-   DataDownloader.fetch_arxiv_abstracts()
-   DataDownloader.fetch_wikipedia_sample()
-   ↓
-2. Build Index
-   ↓
-   IndexBuilder.build() → IndexBuilder.save()
-   ↓
-3. Estimate Frequencies
-   ↓
-   CorpusFrequencyEstimator.estimate(topic)
-   ↓
-4. Collect Training Data
-   ↓
-   Oracle.verify(reference) × N
-   ↓
-5. Fit Scaling Law
-   ↓
-   SigmoidFitter.fit(records)
-   ↓
-6. Make Predictions
-   ↓
-   SigmoidFitter.predict(param_count, freq)
-   SigmoidFitter.predict_with_ci(param_count, freq)
-```
-
----
-
-## Key Parameters
-
-| Parameter | Type | Range | Meaning |
-|-----------|------|-------|---------|
-| `param_count` | float | 1e6 – 1e12 | Model parameter count |
-| `doc_freq_raw` | float | 0.0 – 1.0 | Topic frequency in corpus |
-| `confabulation_rate` | float | 0.0 – 1.0 | Measured hallucination probability |
-
----
+| Field | Meaning |
+|---|---|
+| `param_count` | Model parameter count (must be positive) |
+| `doc_freq_raw` | Topic frequency in documents per million |
+| `recall_score` | Score from 0 to 1, for example the output of `ReferenceOracle.verify` |

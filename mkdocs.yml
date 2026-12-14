@@ -1,6 +1,6 @@
 site_name: Confabulation Scaling
 site_url: https://automate-capture.github.io/confabulation-scaling/
-site_description: "Predict LLM factual recall errors via scaling laws"
+site_description: "Fit a curve relating how well a language model recalls real references to its size and topic frequency"
 site_author: Andrew Young
 repo_url: https://github.com/Automate-Capture/confabulation-scaling
 repo_name: Automate-Capture/confabulation-scaling
@@ -79,3 +79,6 @@ nav:
   - API Reference: reference.md
   - Research: research.md
   - Contributing: contributing.md
+
+exclude_docs: |
+  assets/figures/src/

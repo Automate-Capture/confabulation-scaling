@@ -1,181 +1,59 @@
 # Architecture
 
-## System Overview
+The package has five modules. Two feed a fit: a topic-frequency estimate and a reference-existence score. No module asks a language model for references; the model's output and its size are supplied by the user.
 
-Confabulation Scaling is a Python package that predicts the likelihood of LLM hallucination (reference recall errors) by jointly modeling the relationship between document frequency in training corpora and model parameter count. The system follows a modular pipeline: it downloads and indexes reference corpora (arXiv, Wikipedia), estimates topic frequencies, collects oracle verification data, and fits a calibrated sigmoid function to predict hallucination probability across different model scales. This enables practitioners to estimate how reliably a language model of a given size will cite or recall specific topics.
-
-## Module Dependency Diagram
+![Two measurements feed one fit](assets/figures/pipeline-light.svg#only-light)
+![Two measurements feed one fit](assets/figures/pipeline-dark.svg#only-dark)
 
 ```mermaid
-graph TB
-    subgraph Input["Input & Data"]
-        DD["data_downloader.py"]
-    end
-    
-    subgraph Processing["Processing & Indexing"]
-        IB["index_builder.py"]
-        Corpus["corpus.py"]
-    end
-    
-    subgraph Oracle["Verification & Ground Truth"]
-        OR["oracle.py"]
-    end
-    
-    subgraph Model["Scaling Law Model"]
-        SF["sigmoid_fitter.py"]
-    end
-    
-    subgraph Init["Package"]
-        Init["__init__.py"]
-    end
-    
-    DD -->|abstracts_path, wiki_path| IB
-    IB -->|builds index| Corpus
-    Corpus -->|frequency estimates| SF
-    OR -->|verification scores| SF
-    SF -->|fitted model| Init
-    IB -->|persists index| Corpus
-    
-    style DD fill:#e1f5ff
-    style IB fill:#fff3e0
-    style Corpus fill:#fff3e0
-    style OR fill:#f3e5f5
-    style SF fill:#e8f5e9
-    style Init fill:#fce4ec
+graph LR
+    DD["data_downloader.py<br/>CorpusDownloader"] -->|abstracts and wiki JSON files| IB["index_builder.py<br/>IndexBuilder"]
+    IB -->|gzipped JSON index| CO["corpus.py<br/>CorpusFrequencyEstimator"]
+    CO -->|log10 frequency| USER["your records"]
+    OR["oracle.py<br/>ReferenceOracle"] -->|score 0 to 1| USER
+    USER -->|param_count, doc_freq_raw, recall_score| SF["sigmoid_fitter.py<br/>SigmoidScalingLaw"]
 ```
 
-## Module Descriptions
+The arrow into "your records" is manual: the package does not assemble records itself.
 
-### `src/confabulation_scaling/__init__.py`
+## Modules
 
-**Role:** Package initialization and public API surface.
+### `data_downloader.py`
 
-Exports principal classes and functions for end-user access: `CorpusFrequencyEstimator`, `DataDownloader`, `IndexBuilder`, `Oracle`, and `SigmoidFitter`. Defines package version and metadata. Serves as the single entry point for downstream users importing the package.
+`CorpusDownloader(cache_dir=None)` caches under `~/.cache/confabulation_scaling/`.
 
----
+- `fetch_arxiv_abstracts(n=50000) -> Path`: runs ten machine-learning search queries on Semantic Scholar and saves up to `n` title and abstract records to `arxiv_abstracts.json`.
+- `fetch_wikipedia_sample(n=10000) -> Path`: saves up to `n` random Wikipedia article introductions (up to 1200 characters each) to `wikipedia_sample.json`.
 
-### `src/confabulation_scaling/data_downloader.py`
+Both return the cached file when it already holds at least `n` records. Both use public web APIs and are slow for large `n`. A known defect: `fetch_wikipedia_sample` retries a failed request without limit, so it does not return when the network is down.
 
-**Role:** Remote data acquisition and caching.
+### `index_builder.py`
 
-**Class:** `DataDownloader`
+`IndexBuilder` turns the two JSON files into an index.
 
-**Methods:**
-- `fetch_arxiv_abstracts(n: int = 50000) -> Path` — Downloads arXiv paper abstracts via public API and caches them locally as a file (JSON or CSV). Returns filesystem path to downloaded data.
-- `fetch_wikipedia_sample(n: int = 10000) -> Path` — Downloads a stratified sample of Wikipedia articles and caches locally. Returns filesystem path to downloaded data.
+- `build(abstracts_path, wiki_path) -> dict`: lowercases and splits each document into alphanumeric tokens, collects every one-word and two-word phrase, and stores documents per million for each phrase. A `_meta` key holds the document count.
+- `save(index, path)` and `load(path)`: gzipped JSON.
 
-Handles network requests, retry logic, and local persistence to avoid redundant downloads. Provides reproducible data snapshots for index building.
+### `corpus.py`
 
----
+`CorpusFrequencyEstimator(index_path=None)` loads the index lazily. The default path is `src/confabulation_scaling/data/index.json.gz`, which is not in the repository.
 
-### `src/confabulation_scaling/index_builder.py`
+- `estimate(topic) -> float`: returns `log10(f + 1)`, where `f` is the highest per-million value among the topic's words and word pairs.
 
-**Role:** Corpus parsing, tokenization, and inverted index construction.
+### `oracle.py`
 
-**Class:** `IndexBuilder`
+`ReferenceOracle(timeout=15)` checks whether a reference exists.
 
-**Methods:**
-- `build(abstracts_path: Path, wiki_path: Path) -> dict` — Parses arXiv abstracts and Wikipedia articles from provided file paths, tokenizes/lemmatizes using spaCy, and constructs an inverted index mapping topics/entities to document frequencies.
-- `save(index: dict, path: Path) -> None` — Serializes the built index to disk (JSON or pickle).
-- `load(path: Path) -> dict` — Deserializes and loads a previously saved index from disk.
+- `verify(reference) -> float`: sends the title to CrossRef and Semantic Scholar, takes up to five candidates from each, and returns the best score: 0.6 title similarity, 0.3 year match (1.0 for the same year, 0.8 for one year apart), 0.1 first-author surname similarity. It returns 0.0 for an empty title or when no candidate is found, including when a request fails.
 
-The index is the core lookup table consumed by `CorpusFrequencyEstimator` to estimate how frequently a topic appears in reference corpora.
+### `sigmoid_fitter.py`
 
----
+`SigmoidScalingLaw` fits `recall = sigmoid(alpha * log10(params) + beta * log10(frequency + 1) + gamma)`.
 
-### `src/confabulation_scaling/corpus.py`
+- `fit(records) -> dict`: least squares with SciPy `curve_fit`; `alpha` and `beta` are constrained to be non-negative.
+- `predict(param_count, doc_freq_raw) -> float`.
+- `predict_with_ci(param_count, doc_freq_raw, z_score=1.96) -> dict`: a prediction with `ci_lower` and `ci_upper`, from the fit covariance propagated through the sigmoid.
 
-**Role:** Topic frequency estimation from indexed corpora.
+## Tests
 
-**Class:** `CorpusFrequencyEstimator`
-
-**Methods:**
-- `estimate(topic: str) -> float` — Queries the loaded corpus index and returns the normalized frequency (0–1 scale or log frequency) of the given topic. Implements string similarity matching (Levenshtein distance via `python-Levenshtein`) to handle spelling variants and aliases.
-
-Acts as a bridge between the static index and the scaling model, converting raw topic mentions into a normalized frequency signal.
-
----
-
-### `src/confabulation_scaling/oracle.py`
-
-**Role:** Ground-truth verification and reference accuracy measurement.
-
-**Class:** `Oracle`
-
-**Methods:**
-- `verify(reference: dict) -> float` — Accepts a reference dictionary (containing topic, model output, and expected citation) and returns a scalar accuracy score (0–1, where 1 is correct). May integrate with external fact-checking APIs or human annotation frameworks.
-
-Produces labeled data (topic frequency, model parameter count, oracle accuracy score) for training the sigmoid fitter. Decouples verification logic from model training.
-
----
-
-### `src/confabulation_scaling/sigmoid_fitter.py`
-
-**Role:** Scaling law model fitting and prediction.
-
-**Class:** `SigmoidFitter`
-
-**Methods:**
-- `fit(records: list[dict]) -> dict` — Accepts a list of verification records, each containing `{param_count, doc_freq_raw, oracle_score}`. Fits a 2D calibrated sigmoid function: `oracle_score ≈ sigmoid(a * log(param_count) + b * log(doc_freq_raw) + c)` using scipy optimization. Returns fitted parameters as a dictionary.
-- `predict(param_count: float, doc_freq_raw: float) -> float` — Uses fitted parameters to predict hallucination probability (0–1) for a given model size and topic frequency.
-- `predict_with_ci(param_count: float, doc_freq_raw: float) -> dict` — Returns prediction alongside confidence intervals (lower, upper bounds) estimated via bootstrap resampling or delta method.
-
-Encapsulates the core scaling law model and inference logic.
-
----
-
-### `tests/__init__.py`
-
-**Role:** Test package marker.
-
-Empty init file marking the `tests/` directory as a Python package for pytest discovery.
-
----
-
-### `tests/conftest.py`
-
-**Role:** Pytest fixtures and shared test utilities.
-
-Defines reusable fixtures:
-- Mock corpus indices
-- Sample verification records
-- Temporary filesystem paths for I/O testing
-- Pre-fitted sigmoid models for deterministic prediction testing
-
-Centralizes test setup to reduce duplication across test files.
-
----
-
-## Data Flow
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│ Stage 1: Data Acquisition                                       │
-│                                                                   │
-│  DataDownloader.fetch_arxiv_abstracts()  →  arxiv_abstracts.json│
-│  DataDownloader.fetch_wikipedia_sample() →  wiki_sample.json    │
-└─────────────────────────────────────────────────────────────────┘
-                            ↓
-┌─────────────────────────────────────────────────────────────────┐
-│ Stage 2: Index Construction                                      │
-│                                                                   │
-│  IndexBuilder.build(                                             │
-│    abstracts_path, wiki_path                                    │
-│  ) → { "topic_1": freq, "topic_2": freq, ... }                  │
-│                                                                   │
-│  IndexBuilder.save(index) → index.pkl                           │
-└─────────────────────────────────────────────────────────────────┘
-                            ↓
-┌─────────────────────────────────────────────────────────────────┐
-│ Stage 3: Frequency Estimation                                    │
-│                                                                   │
-│  CorpusFrequencyEstimator.estimate("neural networks")            │
-│    → 0.87 (normalized frequency)                                │
-└─────────────────────────────────────────────────────────────────┘
-                            ↓
-┌─────────────────────────────────────────────────────────────────┐
-│ Stage 4: Oracle Verification (Parallel Data Collection)          │
-│                                                                   │
-│  For each (model_param_count, topic):                           │
-│    - Query LLM with topic                                       │
-│    - Oracle.verify
+`tests/` holds 21 test functions that use synthetic records and mocked network calls (`conftest.py` provides the fixtures). Run them with `pytest tests/`.
